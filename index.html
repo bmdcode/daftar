@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر الأستاذ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d5c45">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ، عملي، دفتر أستاذ يومي
+   IDEA: دفتر التحضير الأزهري: غلاف أخضر، هوامش ذهبية، سطور واضحة
+   PICTURE: قائمة حصص اليوم بأوقات كبيرة معلّقة، والحصة الجارية بشريط تقدّم
+   COLOUR+TYPE: أخضر أزهري، ذهبي، عاجي؛ Cairo للواجهة، Noto Naskh للعناوين
+   LAYOUT: عمود واحد حتى 900px، تبويبات علوية تلتف على الهاتف */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e5,#10201a);--card:light-dark(#fffdf8,#18302a);--ink:light-dark(#1d2a24,#e9efe9);--mute:light-dark(#6b6355,#a8b5ad);--g:light-dark(#1d5c45,#5fbf94);--gold:light-dark(#b8902f,#d9b75a);--line:light-dark(#e7dcc5,#2c4a40);--red:light-dark(#b5432c,#ff8a72);--soft:light-dark(#f1e7cc,#22413a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Noto Naskh Arabic',Cairo,serif;line-height:1.2;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--g);color:#fff;font-weight:700;cursor:pointer}
+.btn.o{background:transparent;color:var(--g);border:1.5px solid var(--g)}.btn.s{min-height:38px;padding:4px 12px;font-size:14px}.btn.r{background:var(--red)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px) 48px}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--soft);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 160px}
+label{font-size:14px;color:var(--mute);display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:middle}th{font-size:14px;color:var(--mute)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--g);color:#fff;padding:18px max(4vw,14px) 0}
+.top .in{max-width:980px;margin:0 auto}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.top small{opacity:.85}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}
+.tabs button{border:0;background:transparent;color:#fff;opacity:.8;padding:10px 14px;min-height:44px;border-radius:12px 12px 0 0;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--g);opacity:1}
+#sync{float:left;font-size:13px;background:rgba(255,255,255,.16);border-radius:99px;padding:2px 10px;margin-top:6px}
+</style>
+<header class="top"><div class="in">
+  <span id="sync">جارٍ التحميل…</span>
+  <h1>دفتر الأستاذ</h1>
+  <small>مدرسة الأزهر – مركز الشيخ محمد البشير مرتضى</small>
+  <nav class="tabs" role="tablist">
+    <button data-t="today" aria-selected="true">اليوم</button>
+    <button data-t="plan">البرنامج</button>
+    <button data-t="prep">الجذاذات</button>
+    <button data-t="class">التلاميذ والتقويم</button>
+    <button data-t="set">الإعدادات</button>
+  </nav>
+</div></header>
+
+<style>
+.dayhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 12px}
+.dayhead h2{font-size:clamp(24px,4vw,32px)}
+.ses{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ses .tm{font-size:22px;font-weight:800;color:var(--g);line-height:1.1;white-space:nowrap}
+.ses .tm small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.ses h3{font-size:22px}
+.ses .ls{margin:2px 0 8px}
+.ses.now{background:var(--soft);border-radius:14px;padding:14px 10px;border:0}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--gold)}
+.brk{padding:8px 0;color:var(--mute);border-bottom:1px dashed var(--line);font-weight:700}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.st-done{background:#d6eedd;color:#1d5c45}.st-post{background:#fde2cc;color:#8a4a12}.st-late{background:#f8d4cc;color:#8a2a18}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.stats .card b{display:block;font-size:28px;color:var(--g)}
+</style>
+<main class="wrap">
+<section id="v-today">
+  <div class="dayhead"><div><h2 id="dTitle"></h2><span id="dSub" class="chip"></span></div>
+  <div class="row" style="flex:0 1 220px"><div><label for="dPick">يوم آخر</label><input type="date" id="dPick"></div></div></div>
+  <div id="sessions"></div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section id="v-plan" class="hide">
+  <div class="dayhead"><h2>البرنامج السنوي</h2></div>
+  <div class="row card">
+    <div><label for="pCls">المستوى</label><select id="pCls"></select></div>
+    <div><label for="pSub">المادة</label><select id="pSub"></select></div>
+  </div>
+  <div class="scroll" style="margin-top:12px"><table id="pTab"></table></div>
+  <div class="row card" style="margin-top:12px">
+    <div><label for="nDate">تاريخ الحصة</label><input type="date" id="nDate"></div>
+    <div style="flex:2 1 260px"><label for="nTitle">عنوان الدرس</label><input id="nTitle" placeholder="مثال: الدرس 8: أوزان الأفعال"></div>
+    <button class="btn" id="nAdd" style="flex:0 0 auto">إضافة درس</button>
+  </div>
+</section>
+
+<section id="v-prep" class="hide">
+  <div class="dayhead"><h2>الجذاذات</h2><button class="btn" id="prNew">جذاذة جديدة</button></div>
+  <div id="prList"></div>
+  <form id="prForm" class="card hide" style="margin-top:12px">
+    <div class="row">
+      <div><label for="fCls">المستوى</label><select id="fCls"></select></div>
+      <div><label for="fSub">المادة</label><select id="fSub"></select></div>
+      <div><label for="fDate">التاريخ</label><input type="date" id="fDate"></div>
+    </div>
+    <div style="margin-top:10px"><label for="fTitle">عنوان الدرس</label><input id="fTitle" required></div>
+    <div class="row" style="margin-top:10px">
+      <div><label for="fObj">الأهداف (هدف في كل سطر)</label><textarea id="fObj"></textarea></div>
+      <div><label for="fMat">الوسائل</label><textarea id="fMat"></textarea></div>
+    </div>
+    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>المرحلة</th><th>الأنشطة</th><th>الدقائق</th></tr></thead><tbody id="fPh"></tbody></table></div>
+    <div style="margin-top:10px"><label for="fHw">الواجب المنزلي</label><input id="fHw"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="submit">حفظ الجذاذة</button><button class="btn o" type="button" id="prCancel">إلغاء</button></div>
+  </form>
+</section>
+
+<section id="v-class" class="hide">
+  <div class="dayhead"><h2>التلاميذ والتقويم</h2><div style="flex:0 1 240px"><label for="cCls">المستوى</label><select id="cCls"></select></div></div>
+  <div class="card">
+    <h3>قائمة التلاميذ <span id="cCount" class="chip"></span></h3>
+    <div id="roster" style="margin:8px 0"></div>
+    <label for="cNames">أضف أسماء (اسم في كل سطر)</label><textarea id="cNames"></textarea>
+    <button class="btn s" id="cAdd" style="margin-top:8px">إضافة إلى القائمة</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row"><h3 style="flex:2 1 200px">الحضور</h3><div><label for="aDate">تاريخ الحصة</label><input type="date" id="aDate"></div></div>
+    <div class="scroll"><table id="aTab"></table></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>رصد النقاط</h3>
+    <div class="row" style="margin:8px 0">
+      <div><label for="gSub">المادة</label><select id="gSub"></select></div>
+      <div><label for="gTitle">التقويم</label><input id="gTitle" placeholder="فرض 1"></div>
+      <div><label for="gMax">على</label><input id="gMax" type="number" value="20" min="1"></div>
+      <button class="btn s" id="gAdd" style="flex:0 0 auto">إضافة تقويم</button>
+    </div>
+    <div class="scroll"><table id="gTab"></table></div>
+    <button class="btn o s" id="gCsv" style="margin-top:10px">تنزيل كشف النقاط (CSV)</button>
+  </div>
+</section>
+
+<section id="v-set" class="hide">
+  <div class="dayhead"><h2>الإعدادات</h2></div>
+  <div class="card">
+    <h3>تناوب الأسابيع</h3>
+    <p>الأسبوع (أ): الصرف للثاني والتاريخ العام للثالث. الأسبوع (ب): الإملاء والتاريخ الإسلامي. الأسبوع الحالي: <b id="sAB"></b></p>
+    <button class="btn o" id="sFlip">عكس التناوب</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>النسخ الاحتياطي</h3>
+    <p id="sStore"></p>
+    <div class="row"><button class="btn" id="sBak" style="flex:0 0 auto">تنزيل نسخة احتياطية</button>
+    <div><label for="sImp">استيراد نسخة</label><input type="file" id="sImp" accept=".json"></div></div>
+    <p id="sMsg" class="chip hide"></p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const CLS={c2:'الثاني الإعدادي',c3:'الثالث الإعدادي',c4:'الرابع الإعدادي'};
+const SUB={nahw2:['النحو','c2'],insha2:['الإنشاء','c2'],sarf2:['الصرف','c2'],imla2:['الإملاء','c2'],mut2:['المطالعة والنصوص','c2'],nahw3:['النحو','c3'],sarf3:['الصرف','c3'],tam3:['التاريخ العام','c3'],tis3:['التاريخ الإسلامي','c3'],tas4:['التصوف','c4'],taf4:['التفسير','c4'],had4:['الحديث','c4']};
+const TT={6:[['08:00','09:00','nahw2'],['09:00','10:00','insha2'],['10:00','11:00','nahw3'],'b',['11:30','12:30','sarf3'],['12:30','13:15','tas4'],['13:15','14:00','taf4']],
+0:[['08:00','09:00',{A:'sarf2',B:'imla2'}],['09:00','10:00','nahw3'],['10:00','11:00',{A:'tam3',B:'tis3'}],'b',['11:30','12:30','had4'],['12:30','14:00','mut2']]};
+const W=['2026-11-28','2026-12-05','2026-12-12','2026-12-19','2027-01-09','2027-01-16','2027-01-23','2027-01-30','2027-02-06','2027-02-13','2027-02-20','2027-02-27','2027-03-06','2027-03-13','2027-03-20','2027-04-17','2027-04-24','2027-05-01','2027-05-08','2027-05-15'];
+const PH=['التمهيد','العرض','التطبيق','التقويم'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=s=>pd(s).toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});
+const uid=()=>Math.random().toString(36).slice(2,9);
+const DOCS=['plan','preps','roster','att','grades','settings'];
+let S={plan:{items:[]},preps:{items:[]},roster:{c2:[],c3:[],c4:[]},att:{},grades:{evals:[],marks:{}},settings:{flip:false}};
+let db=null,base=null,day=ymd(new Date());
+const DEFAULT_PLAN={"items":[{"id":"p001","s":"tas4","d":"2026-11-28","t":"التعريف اللغوي للتصوف","st":""},{"id":"p002","s":"taf4","d":"2026-11-28","t":"سورة الفتح: صلح الحديبية (1–7)","st":""},{"id":"p003","s":"had4","d":"2026-11-29","t":"فضل اختيار الزوجة الصالحة","st":""},{"id":"p004","s":"sarf3","d":"2026-11-28","t":"الدرس 1: تعريف الصرف","st":""},{"id":"p005","s":"tam3","d":"2026-11-29","t":"الدرس 1: نظرة عامة على أفريقيا في القرن 16","st":""},{"id":"p006","s":"tas4","d":"2026-12-05","t":"التعريف الاصطلاحي للتصوف","st":""},{"id":"p007","s":"taf4","d":"2026-12-05","t":"مهام النبي ﷺ ومغزى بيعة الرضوان (8–10)","st":""},{"id":"p008","s":"had4","d":"2026-12-06","t":"معايير اختيار الزوج","st":""},{"id":"p009","s":"sarf3","d":"2026-12-05","t":"الدرس 2: المجرد والمزيد من الأسماء","st":""},{"id":"p010","s":"tis3","d":"2026-12-06","t":"الدرس 1: دولتا الأغالبة والأدارسة","st":""},{"id":"p011","s":"tas4","d":"2026-12-12","t":"موضوع التصوف وفوائده","st":""},{"id":"p012","s":"taf4","d":"2026-12-12","t":"أحوال المتخلفين عن الحديبية (11–14)","st":""},{"id":"p013","s":"had4","d":"2026-12-13","t":"آداب الخطبة في الإسلام","st":""},{"id":"p014","s":"sarf3","d":"2026-12-12","t":"الدرس 3: تقسيم الاسم إلى جامد ومشتق","st":""},{"id":"p015","s":"tam3","d":"2026-12-13","t":"الدرس 2: تجارة العبيد في أفريقيا","st":""},{"id":"p016","s":"tas4","d":"2026-12-19","t":"أصل التصوف ونشأته","st":""},{"id":"p017","s":"taf4","d":"2026-12-19","t":"أحوال المتخلفين عن الحديبية (15–17)","st":""},{"id":"p018","s":"had4","d":"2026-12-20","t":"الغيرة المحمودة والمذمومة","st":""},{"id":"p019","s":"sarf3","d":"2026-12-19","t":"الدرس 4: الميزان الصرفي","st":""},{"id":"p020","s":"tis3","d":"2026-12-20","t":"الدرس 2: دولة السلاجقة","st":""},{"id":"p021","s":"tas4","d":"2027-01-09","t":"مدارس التصوف","st":""},{"id":"p022","s":"taf4","d":"2027-01-09","t":"جزاء أهل بيعة الرضوان (18–21)","st":""},{"id":"p023","s":"had4","d":"2027-01-10","t":"الحث على الكسب الحلال","st":""},{"id":"p024","s":"sarf3","d":"2027-01-09","t":"الدرسان 5 و6: أوزان الأسماء الرباعية والخماسية المجردة","st":""},{"id":"p025","s":"tam3","d":"2027-01-10","t":"الدرس 3: آثار تجارة العبيد في أمريكا","st":""},{"id":"p026","s":"tas4","d":"2027-01-16","t":"مدارس التصوف (تابع)","st":""},{"id":"p027","s":"taf4","d":"2027-01-16","t":"بيعة الرضوان وما فيها من خير (22–24)","st":""},{"id":"p028","s":"had4","d":"2027-01-17","t":"الحث على أداء الحقوق","st":""},{"id":"p029","s":"sarf3","d":"2027-01-16","t":"الدرس 7: أوزان الأسماء المزيد فيها","st":""},{"id":"p030","s":"tis3","d":"2027-01-17","t":"الدرس 3: الدولة الفاطمية","st":""},{"id":"p031","s":"tas4","d":"2027-01-23","t":"تقويم ومراجعة","st":""},{"id":"p032","s":"taf4","d":"2027-01-23","t":"أسباب وآثار صلح الحديبية (25–26)","st":""},{"id":"p033","s":"had4","d":"2027-01-24","t":"فضل إنظار المعسر والتصدق عليه","st":""},{"id":"p034","s":"sarf3","d":"2027-01-23","t":"الدرس 8","st":""},{"id":"p035","s":"tam3","d":"2027-01-24","t":"الدرس 4: المحاولات الساعية لإلغاء الاسترقاق","st":""},{"id":"p036","s":"tas4","d":"2027-01-30","t":"اختبار الفصل الأول","st":""},{"id":"p037","s":"taf4","d":"2027-01-30","t":"اختبار الفصل الأول","st":""},{"id":"p038","s":"had4","d":"2027-01-31","t":"حكم اقتناء الكلاب","st":""},{"id":"p039","s":"sarf3","d":"2027-01-30","t":"الدرس 9","st":""},{"id":"p040","s":"tis3","d":"2027-01-31","t":"الدرس 4: الدولة الأيوبية","st":""},{"id":"p041","s":"tas4","d":"2027-02-06","t":"أركان التصوف","st":""},{"id":"p042","s":"taf4","d":"2027-02-06","t":"تصديق رؤيا الرسول ﷺ عام الفتح (27–28)","st":""},{"id":"p043","s":"had4","d":"2027-02-07","t":"من شروط قبول الصلاة والصدقة","st":""},{"id":"p044","s":"sarf3","d":"2027-02-06","t":"الدرس 10","st":""},{"id":"p045","s":"tam3","d":"2027-02-07","t":"اختبار الفصل الأول","st":""},{"id":"p046","s":"tas4","d":"2027-02-13","t":"مقامات اليقين","st":""},{"id":"p047","s":"taf4","d":"2027-02-13","t":"أوصاف الرسول ﷺ وأصحابه (29)","st":""},{"id":"p048","s":"had4","d":"2027-02-14","t":"اختبار الفصل الأول","st":""},{"id":"p049","s":"sarf3","d":"2027-02-13","t":"اختبار الفصل الأول","st":""},{"id":"p050","s":"tis3","d":"2027-02-14","t":"اختبار الفصل الأول","st":""},{"id":"p051","s":"tas4","d":"2027-02-20","t":"الشيخ المربي","st":""},{"id":"p052","s":"taf4","d":"2027-02-20","t":"الحجرات: طاعة الله والرسول ﷺ والتأدب في خطابه (1–5)","st":""},{"id":"p053","s":"had4","d":"2027-02-21","t":"أهمية تربية الأولاد بالعبادة والعفة","st":""},{"id":"p054","s":"sarf3","d":"2027-02-20","t":"الدرسان 11 و12: مصادر الأفعال الرباعية والخماسية والسداسية","st":""},{"id":"p055","s":"tam3","d":"2027-02-21","t":"الدرس 5: المحاولات الأولى للوحدة في أفريقيا الغربية","st":""},{"id":"p056","s":"tas4","d":"2027-02-27","t":"تراجم بعض أعلام التصوف (1)","st":""},{"id":"p057","s":"taf4","d":"2027-02-27","t":"وجوب التثبت من الأخبار (6–8)","st":""},{"id":"p058","s":"had4","d":"2027-02-28","t":"حكم جمع الصلاتين","st":""},{"id":"p059","s":"sarf3","d":"2027-02-27","t":"الدرس 13: اسم الفاعل","st":""},{"id":"p060","s":"tis3","d":"2027-02-28","t":"أسئلة تقويمية وبحوث","st":""},{"id":"p061","s":"tas4","d":"2027-03-06","t":"تراجم بعض أعلام التصوف (2)","st":""},{"id":"p062","s":"taf4","d":"2027-03-06","t":"وسائل فض المنازعات بين المسلمين (9–10)","st":""},{"id":"p063","s":"had4","d":"2027-03-07","t":"فضل قراءة القرآن","st":""},{"id":"p064","s":"sarf3","d":"2027-03-06","t":"الدرس 14","st":""},{"id":"p065","s":"tam3","d":"2027-03-07","t":"أسئلة تقويمية وبحث","st":""},{"id":"p066","s":"tas4","d":"2027-03-13","t":"تراجم بعض أعلام التصوف (3)","st":""},{"id":"p067","s":"taf4","d":"2027-03-13","t":"سلوكيات مذمومة نهى عنها الإسلام (11)","st":""},{"id":"p068","s":"had4","d":"2027-03-14","t":"التحذير من اللعن وخطورته","st":""},{"id":"p069","s":"sarf3","d":"2027-03-13","t":"الدرس 15: اسم المفعول","st":""},{"id":"p070","s":"tis3","d":"2027-03-14","t":"تعزيز ومعالجة","st":""},{"id":"p071","s":"tas4","d":"2027-03-20","t":"تراجم بعض أعلام التصوف (4)","st":""},{"id":"p072","s":"taf4","d":"2027-03-20","t":"سلوكيات مذمومة نهى عنها الإسلام (12)","st":""},{"id":"p073","s":"had4","d":"2027-03-21","t":"فضل الدعوة إلى الله","st":""},{"id":"p074","s":"sarf3","d":"2027-03-20","t":"الدرس 16: اسم المرة واسم الهيئة","st":""},{"id":"p075","s":"tam3","d":"2027-03-21","t":"مراجعة المحور","st":""},{"id":"p076","s":"tas4","d":"2027-04-17","t":"تقويم وتعزيز","st":""},{"id":"p077","s":"taf4","d":"2027-04-17","t":"حقيقة الإيمان الصحيح وصفات المؤمنين (14–18)","st":""},{"id":"p078","s":"had4","d":"2027-04-18","t":"النهي عن البول في الماء الراكد","st":""},{"id":"p079","s":"sarf3","d":"2027-04-17","t":"الدرسان 17 و18","st":""},{"id":"p080","s":"tis3","d":"2027-04-18","t":"مراجعة عامة","st":""},{"id":"p081","s":"tas4","d":"2027-04-24","t":"احتياط / تعويض","st":""},{"id":"p082","s":"taf4","d":"2027-04-24","t":"احتياط / تعويض","st":""},{"id":"p083","s":"had4","d":"2027-04-25","t":"احتياط / تعويض","st":""},{"id":"p084","s":"sarf3","d":"2027-04-24","t":"الدرسان 19 و20: اسما الزمان والمكان، اسم الآلة","st":""},{"id":"p085","s":"tam3","d":"2027-04-25","t":"احتياط / تعويض","st":""},{"id":"p086","s":"tas4","d":"2027-05-01","t":"مراجعة عامة","st":""},{"id":"p087","s":"taf4","d":"2027-05-01","t":"مراجعة عامة","st":""},{"id":"p088","s":"had4","d":"2027-05-02","t":"مراجعة عامة","st":""},{"id":"p089","s":"sarf3","d":"2027-05-01","t":"الدرس 21: الصفة المشبهة","st":""},{"id":"p090","s":"tis3","d":"2027-05-02","t":"الاختبار النهائي","st":""},{"id":"p091","s":"tas4","d":"2027-05-08","t":"الاختبار النهائي","st":""},{"id":"p092","s":"taf4","d":"2027-05-08","t":"الاختبار النهائي","st":""},{"id":"p093","s":"had4","d":"2027-05-09","t":"الاختبار النهائي","st":""},{"id":"p094","s":"sarf3","d":"2027-05-08","t":"مراجعة عامة","st":""},{"id":"p095","s":"tam3","d":"2027-05-09","t":"الاختبار النهائي","st":""},{"id":"p096","s":"tas4","d":"2027-05-15","t":"احتياط أخير","st":""},{"id":"p097","s":"taf4","d":"2027-05-15","t":"احتياط أخير","st":""},{"id":"p098","s":"had4","d":"2027-05-16","t":"احتياط أخير","st":""},{"id":"p099","s":"sarf3","d":"2027-05-15","t":"الاختبار النهائي","st":""},{"id":"p100","s":"tis3","d":"2027-05-16","t":"احتياط أخير","st":""},{"id":"p101","s":"mut2","d":"2026-11-29","t":"الدرس 3: الكتاب (للجاحظ)","st":""}]};
+
+try{const c=JSON.parse(localStorage.getItem('daftar')||'null');if(c)S={...S,...c}}catch(e){}
+if(!S.plan.items.length)S.plan=JSON.parse(JSON.stringify(DEFAULT_PLAN));
+const timers={};
+function save(k){try{localStorage.setItem('daftar',JSON.stringify(S))}catch(e){}
+  if(!db)return;clearTimeout(timers[k]);timers[k]=setTimeout(()=>{chain[k]=(chain[k]||Promise.resolve()).then(()=>db.doc(base+k).set(JSON.parse(JSON.stringify(S[k])))).then(()=>sync('محفوظ في حسابك ✓')).catch(()=>sync('تعذّر الحفظ في الحساب، والنسخة على الجهاز محفوظة'))},800)}
+const chain={};
+function sync(t){$('#sync').textContent=t}
+
+function wk(ds){let d=pd(ds);if(d.getDay()===0)d.setDate(d.getDate()-1);const sat=ymd(d);let i=W.indexOf(sat);
+  if(i<0)i=Math.round((d-pd(W[0]))/6048e5);const a=(i%2===0)!==!!S.settings.flip;return a?'A':'B'}
+function sessions(ds){const t=TT[pd(ds).getDay()];if(!t)return null;const ab=wk(ds);
+  return t.map(x=>x==='b'?'b':{s:x[0],e:x[1],sub:typeof x[2]==='string'?x[2]:x[2][ab]})}
+function planOf(sub,ds){return S.plan.items.find(p=>p.s===sub&&p.d===ds)}
+const stChip=p=>{if(!p)return'';if(p.st==='done')return'<span class="chip st-done">أُنجز</span>';if(p.st==='post')return'<span class="chip st-post">مؤجَّل</span>';if(p.d<ymd(new Date()))return'<span class="chip st-late">لم يُسجَّل</span>';return''};
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+
+function renderToday(){let ds=day,note='';let ss=sessions(ds);
+  if(!ss){let d=pd(ds);while(!TT[d.getDay()])d.setDate(d.getDate()+1);ds=ymd(d);ss=sessions(ds);note='لا حصص اليوم · '}
+  $('#dTitle').textContent=fmt(ds);$('#dSub').textContent=note+'الأسبوع ('+(wk(ds)==='A'?'أ':'ب')+')';$('#dPick').value=day;
+  const now=new Date(),nm=now.getHours()*60+now.getMinutes(),isToday=ds===ymd(now);
+  $('#sessions').innerHTML=ss.map(x=>{if(x==='b')return'<div class="brk">☕ استراحة 11:00 – 11:30</div>';
+    const p=planOf(x.sub,ds),[n,c]=SUB[x.sub],on=isToday&&nm>=mins(x.s)&&nm<mins(x.e);
+    const pr=on?Math.round((nm-mins(x.s))/(mins(x.e)-mins(x.s))*100):0;
+    return`<div class="ses${on?' now':''}"><div class="tm">${x.s}<small>${x.e}</small></div><div>
+      <h3>${esc(n)} <span class="chip">${CLS[c]}</span></h3>
+      ${on?`<div class="bar"><i style="width:${pr}%"></i></div><small>بقي ${mins(x.e)-nm} دقيقة</small>`:''}
+      <div class="ls">${p?esc(p.t)+' '+stChip(p):'<span style="color:var(--mute)">لا درس مبرمج في هذا التاريخ</span>'}</div>
+      <div class="acts">${p?`<button class="btn s" data-a="done" data-id="${p.id}">${p.st==='done'?'إلغاء الإنجاز':'تم الإنجاز'}</button><button class="btn o s" data-a="post" data-id="${p.id}">تأجيل للحصة التالية</button>`:''}
+      <button class="btn o s" data-a="att" data-c="${c}" data-d="${ds}">الحضور</button><button class="btn o s" data-a="prep" data-sub="${x.sub}" data-d="${ds}" data-t="${esc(p?p.t:'')}">جذاذة</button></div></div></div>`}).join('');
+  const t=ymd(now),late=S.plan.items.filter(p=>p.d<t&&p.st!=='done').length,done=S.plan.items.filter(p=>p.st==='done').length;
+  $('#stats').innerHTML=`<div class="card"><b>${done}</b>دروس منجزة</div><div class="card"><b>${late}</b>دروس فات موعدها ولم تُسجَّل</div><div class="card"><b>${S.plan.items.filter(p=>p.d>=t).length}</b>حصص مبرمجة قادمة</div><div class="card"><b>${S.preps.items.length}</b>جذاذات محفوظة</div>`}
+
+function postpone(id){const p=S.plan.items.find(x=>x.id===id);const list=S.plan.items.filter(x=>x.s===p.s&&x.d>=p.d).sort((a,b)=>a.d<b.d?-1:1);
+  const titles=list.map(x=>x.t);const last=list[list.length-1];
+  S.plan.items.push({id:uid(),s:p.s,d:add(last.d,7),t:titles[titles.length-1],st:''});
+  for(let i=list.length-1;i>0;i--){list[i].t=titles[i-1];list[i].st=''}
+  p.t='حصة لم تُنجز (أُجِّل درسها)';p.st='post';save('plan');renderAll()}
+
+function opts(sel,obj,cur){sel.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===cur?' selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('')}
+function subsOf(c){return Object.fromEntries(Object.entries(SUB).filter(([k,v])=>v[1]===c))}
+function renderPlan(){const c=$('#pCls').value||'c4';opts($('#pCls'),CLS,c);const sub=subsOf(c);let s=$('#pSub').value;if(!sub[s])s=Object.keys(sub)[0];opts($('#pSub'),sub,s);
+  const it=S.plan.items.filter(p=>p.s===s).sort((a,b)=>a.d<b.d?-1:1);
+  $('#pTab').innerHTML='<tr><th>التاريخ</th><th>الدرس</th><th>الحالة</th><th></th></tr>'+(it.length?it.map(p=>`<tr><td style="white-space:nowrap">${fmt(p.d)}</td>
+   <td><input data-e="${p.id}" value="${esc(p.t)}"></td><td><select data-st="${p.id}"><option value="">—</option><option value="done"${p.st==='done'?' selected':''}>أُنجز</option><option value="post"${p.st==='post'?' selected':''}>مؤجَّل</option></select></td>
+   <td><button class="btn o s" data-del="${p.id}">حذف</button></td></tr>`).join(''):'<tr><td colspan="4">لا دروس مبرمجة لهذه المادة بعد. أضفها من الأسفل.</td></tr>')}
+
+function renderPreps(){const L=S.preps.items.slice().sort((a,b)=>a.d<b.d?1:-1);
+  $('#prList').innerHTML=L.length?L.map(p=>`<div class="card" style="margin-bottom:8px"><div class="row" style="align-items:center"><div style="flex:3 1 240px"><b>${esc(p.t)}</b><br><small>${esc(SUB[p.s][0])} · ${CLS[p.c]} · ${fmt(p.d)}</small></div>
+   <div class="acts" style="flex:0 1 auto"><button class="btn o s" data-pe="${p.id}">تعديل</button><button class="btn o s" data-pd="${p.id}">تنزيل للطباعة</button><button class="btn o s" data-px="${p.id}">حذف</button></div></div></div>`).join(''):'<p class="card">لا جذاذات بعد. اضغط «جذاذة جديدة»، أو زر «جذاذة» في لوحة اليوم.</p>'}
+let editing=null;
+function openPrep(o){editing=o.id||null;$('#prForm').classList.remove('hide');opts($('#fCls'),CLS,o.c||'c3');opts($('#fSub'),subsOf($('#fCls').value),o.s);
+  $('#fDate').value=o.d||ymd(new Date());$('#fTitle').value=o.t||'';$('#fObj').value=o.obj||'';$('#fMat').value=o.mat||'';$('#fHw').value=o.hw||'';
+  $('#fPh').innerHTML=PH.map((n,i)=>`<tr><td><b>${n}</b></td><td><textarea data-ph="${i}">${esc((o.ph||[])[i]?.x||'')}</textarea></td><td style="width:90px"><input type="number" min="0" data-pm="${i}" value="${esc((o.ph||[])[i]?.m??[5,25,20,10][i])}"></td></tr>`).join('');
+  $('#prForm').scrollIntoView({behavior:'smooth'})}
+function prepHTML(p){const li=t=>esc(t).split('\n').filter(Boolean).map(x=>'<li>'+x+'</li>').join('');
+  return`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(p.t)}</title><style>body{font-family:'Traditional Arabic',Tahoma,serif;margin:2cm;font-size:15pt;color:#111}h1{text-align:center;font-size:22pt;margin:.2em 0}.h{display:flex;justify-content:space-between;border-bottom:2px solid #1d5c45;padding-bottom:6px;margin-bottom:12px;font-size:12pt}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:8px;vertical-align:top}th{background:#eee}h2{font-size:15pt;color:#1d5c45;margin:14px 0 4px}</style></head><body>
+  <div class="h"><span>مدرسة الأزهر – مركز الشيخ محمد البشير مرتضى</span><span>${CLS[p.c]} · ${esc(SUB[p.s][0])}</span><span>${fmt(p.d)}</span></div>
+  <h1>جذاذة درس: ${esc(p.t)}</h1><h2>الأهداف</h2><ul>${li(p.obj)}</ul><h2>الوسائل</h2><p>${esc(p.mat)}</p>
+  <h2>سير الدرس</h2><table><tr><th>المرحلة</th><th>الأنشطة</th><th>المدة</th></tr>${PH.map((n,i)=>`<tr><td><b>${n}</b></td><td>${esc(p.ph[i].x).replace(/\n/g,'<br>')}</td><td>${esc(p.ph[i].m)} د</td></tr>`).join('')}</table>
+  <h2>الواجب المنزلي</h2><p>${esc(p.hw)}</p></body></html>`}
+
+function renderClass(){const c=$('#cCls').value||'c3';opts($('#cCls'),CLS,c);const R=S.roster[c]||(S.roster[c]=[]);
+  $('#cCount').textContent=R.length+' تلميذاً';
+  $('#roster').innerHTML=R.length?R.map((s,i)=>`<span class="chip" style="margin:2px">${i+1}. ${esc(s.n)} <button data-rx="${s.id}" aria-label="حذف" style="border:0;background:none;color:var(--red);cursor:pointer">×</button></span>`).join(''):'<small>لا تلاميذ بعد.</small>';
+  const ad=$('#aDate').value||(TT[new Date().getDay()]?ymd(new Date()):day);$('#aDate').value=ad;const A=S.att[c+'|'+ad]||{};
+  const abs=sid=>Object.entries(S.att).filter(([k,v])=>k.startsWith(c+'|')&&v[sid]==='A').length;
+  $('#aTab').innerHTML=R.length?'<tr><th>التلميذ</th><th>الحالة</th><th>مجموع الغياب</th></tr>'+R.map(s=>`<tr><td>${esc(s.n)}</td><td><div class="acts">${[['P','حاضر'],['A','غائب'],['L','متأخر']].map(([k,l])=>`<button class="btn s ${A[s.id]===k?'':'o'}${k==='A'&&A[s.id]==='A'?' r':''}" data-at="${s.id}" data-v="${k}">${l}</button>`).join('')}</div></td><td>${abs(s.id)}</td></tr>`).join(''):'<tr><td>أضف التلاميذ أولاً.</td></tr>';
+  opts($('#gSub'),subsOf(c),$('#gSub').value);
+  const E=S.grades.evals.filter(e=>e.c===c);
+  $('#gTab').innerHTML=R.length&&E.length?'<tr><th>التلميذ</th>'+E.map(e=>`<th>${esc(SUB[e.s][0])}<br>${esc(e.t)} /${e.max} <button data-gx="${e.id}" aria-label="حذف التقويم" style="border:0;background:none;color:var(--red);cursor:pointer">×</button></th>`).join('')+'<th>المعدل /20</th></tr>'+
+   R.map(s=>{let sum=0,n=0;const cells=E.map(e=>{const v=(S.grades.marks[e.id]||{})[s.id];if(v!==undefined&&v!==''){sum+=v/e.max*20;n++}return`<td><input type="number" step="0.25" min="0" max="${e.max}" style="width:80px" data-g="${e.id}" data-s="${s.id}" value="${v??''}"></td>`}).join('');
+    return`<tr><td>${esc(s.n)}</td>${cells}<td><b>${n?(sum/n).toFixed(2):'—'}</b></td></tr>`}).join(''):'<tr><td>أضف التلاميذ وتقويماً واحداً على الأقل.</td></tr>'}
+
+function renderSet(){$('#sAB').textContent=wk(ymd(new Date()))==='A'?'(أ)':'(ب)';$('#sStore').textContent=db?'بياناتك محفوظة في حسابك على Claude، ونسخة منها على هذا الجهاز. نزّل نسخة احتياطية من حين لآخر.':'بياناتك محفوظة على هذا الجهاز فقط. نزّل نسخة احتياطية بانتظام.'}
+function renderAll(){renderToday();renderPlan();renderPreps();renderClass();renderSet()}
+
+document.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.t){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+d.t));return}
+  if(d.a==='done'){const p=S.plan.items.find(x=>x.id===d.id);p.st=p.st==='done'?'':'done';save('plan');renderAll()}
+  if(d.a==='post'){if(b.dataset.ok){postpone(d.id)}else{b.dataset.ok=1;b.textContent='اضغط مرة أخرى للتأكيد'}}
+  if(d.a==='att'){$('#cCls').value=d.c;$('#aDate').value=d.d;renderClass();document.querySelector('[data-t=class]').click()}
+  if(d.a==='prep'){document.querySelector('[data-t=prep]').click();openPrep({c:SUB[d.sub][1],s:d.sub,d:d.d,t:d.t})}
+  if(d.del){if(b.dataset.ok){S.plan.items=S.plan.items.filter(p=>p.id!==d.del);save('plan');renderAll()}else{b.dataset.ok=1;b.textContent='تأكيد'}}
+  if(d.pe)openPrep(S.preps.items.find(p=>p.id===d.pe));
+  if(d.px){if(b.dataset.ok){S.preps.items=S.preps.items.filter(p=>p.id!==d.px);save('preps');renderPreps()}else{b.dataset.ok=1;b.textContent='تأكيد الحذف'}}
+  if(d.pd){const p=S.preps.items.find(x=>x.id===d.pd);dl('جذاذة-'+p.d+'.html',prepHTML(p),'text/html')}
+  if(d.rx){const c=$('#cCls').value;S.roster[c]=S.roster[c].filter(s=>s.id!==d.rx);save('roster');renderClass()}
+  if(d.at){const c=$('#cCls').value,k=c+'|'+$('#aDate').value;(S.att[k]=S.att[k]||{})[d.at]=d.v;save('att');renderClass()}
+  if(d.gx){if(b.dataset.ok){S.grades.evals=S.grades.evals.filter(e=>e.id!==d.gx);delete S.grades.marks[d.gx];save('grades');renderClass()}else{b.dataset.ok=1;b.textContent='تأكيد؟'}}
+});
+async function dl(name,text,type){const blob=new Blob(['\ufeff'+text],{type});
+  if(window.claude){try{const D=await claude.use('downloads');if(D){await D.save({filename:name,data:blob});return}}catch(e){}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}catch(e){const m=$('#sMsg');m.textContent='تعذّر التنزيل.';m.classList.remove('hide')}}
+$('#dPick').onchange=e=>{day=e.target.value||ymd(new Date());renderToday()};
+$('#pCls').onchange=renderPlan;$('#pSub').onchange=renderPlan;
+$('#pTab').addEventListener('change',e=>{const t=e.target;if(t.dataset.e){S.plan.items.find(p=>p.id===t.dataset.e).t=t.value}if(t.dataset.st){S.plan.items.find(p=>p.id===t.dataset.st).st=t.value}save('plan');renderToday()});
+$('#nAdd').onclick=()=>{const d=$('#nDate').value,t=$('#nTitle').value.trim();if(!d||!t)return;S.plan.items.push({id:uid(),s:$('#pSub').value,d,t,st:''});$('#nTitle').value='';save('plan');renderAll()};
+$('#prNew').onclick=()=>openPrep({});$('#prCancel').onclick=()=>$('#prForm').classList.add('hide');
+$('#fCls').onchange=()=>opts($('#fSub'),subsOf($('#fCls').value));
+$('#prForm').onsubmit=e=>{e.preventDefault();const o={id:editing||uid(),c:$('#fCls').value,s:$('#fSub').value,d:$('#fDate').value,t:$('#fTitle').value.trim(),obj:$('#fObj').value,mat:$('#fMat').value,hw:$('#fHw').value,
+  ph:PH.map((_,i)=>({x:document.querySelector(`[data-ph="${i}"]`).value,m:document.querySelector(`[data-pm="${i}"]`).value}))};
+  S.preps.items=S.preps.items.filter(p=>p.id!==o.id);S.preps.items.push(o);save('preps');$('#prForm').classList.add('hide');renderPreps();renderToday()};
+$('#cCls').onchange=()=>{renderClass()};$('#aDate').onchange=renderClass;
+$('#cAdd').onclick=()=>{const c=$('#cCls').value;$('#cNames').value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(n=>S.roster[c].push({id:uid(),n}));$('#cNames').value='';save('roster');renderClass()};
+$('#gAdd').onclick=()=>{const t=$('#gTitle').value.trim();if(!t)return;S.grades.evals.push({id:uid(),c:$('#cCls').value,s:$('#gSub').value,t,max:+$('#gMax').value||20,d:ymd(new Date())});$('#gTitle').value='';save('grades');renderClass()};
+$('#gTab').addEventListener('change',e=>{const t=e.target;if(!t.dataset.g)return;(S.grades.marks[t.dataset.g]=S.grades.marks[t.dataset.g]||{})[t.dataset.s]=t.value===''?'':+t.value;save('grades');renderClass()});
+$('#gCsv').onclick=()=>{const c=$('#cCls').value,E=S.grades.evals.filter(e=>e.c===c);const rows=[['التلميذ',...E.map(e=>SUB[e.s][0]+' - '+e.t+' /'+e.max)],...S.roster[c].map(s=>[s.n,...E.map(e=>(S.grades.marks[e.id]||{})[s.id]??'')])];
+  dl('نقاط-'+CLS[c]+'.csv',rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('#sFlip').onclick=()=>{S.settings.flip=!S.settings.flip;save('settings');renderAll()};
+$('#sBak').onclick=()=>dl('دفتر-الأستاذ-'+ymd(new Date())+'.json',JSON.stringify(S),'application/json');
+$('#sImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('#sMsg');try{const o=JSON.parse(await f.text());DOCS.forEach(k=>{if(o[k]){S[k]=o[k];save(k)}});renderAll();m.textContent='تم الاستيراد ✓'}catch(x){m.textContent='الملف غير صالح'}m.classList.remove('hide')};
+setInterval(renderToday,30000);
+renderAll();
+
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(!window.claude){sync('محفوظ على هذا الجهاز')}else
+(async()=>{const to=setTimeout(()=>sync('محفوظ على هذا الجهاز'),10000);
+  try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u){clearTimeout(to);sync('محفوظ على هذا الجهاز');return}
+    const id=await u.id();db=d;base='data/users/'+id+'/';
+    const got=await Promise.all(DOCS.map(k=>db.doc(base+k).get().then(x=>x.exists?x.data():null).catch(()=>null)));
+    clearTimeout(to);DOCS.forEach((k,i)=>{const v=got[i];if(v&&Object.keys(v).length)S[k]=JSON.parse(JSON.stringify(v));else save(k)});
+    try{localStorage.setItem('daftar',JSON.stringify(S))}catch(e){}
+    sync('محفوظ في حسابك ✓');renderAll()}catch(e){clearTimeout(to);sync('محفوظ على هذا الجهاز')}})();
+}
+</script>
+</body>
+</html>
